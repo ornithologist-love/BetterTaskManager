@@ -84,6 +84,7 @@ public sealed class SystemInformerView : UserControl
     private bool _started, _stopping, _busy, _updatingRows, _serviceDataStale = true;
     private bool _attached;
     private Window? _window;
+    private readonly List<Visual> _visibilityAncestors = new();
     private long _refreshVersion = 1, _settingsVersion = 1, _cpuVersion = 1;
     private SamplingRequest _samplingRequest = new(false, 0, 0, 0, 0);
     private SamplingUpdate? _pendingUpdate;
@@ -262,11 +263,13 @@ public sealed class SystemInformerView : UserControl
             _attached = true;
             _window = TopLevel.GetTopLevel(this) as Window;
             if (_window is not null) _window.PropertyChanged += WindowVisibilityChanged;
+            AttachVisibilityAncestors();
             UpdateMonitoringVisibility();
         };
         DetachedFromVisualTree += (_, _) =>
         {
             _attached = false;
+            DetachVisibilityAncestors();
             if (_window is not null) _window.PropertyChanged -= WindowVisibilityChanged;
             _window = null;
             UpdateMonitoringVisibility();
@@ -294,6 +297,7 @@ public sealed class SystemInformerView : UserControl
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             _timer.Stop();
+            DetachVisibilityAncestors();
             if (_window is not null) _window.PropertyChanged -= WindowVisibilityChanged;
             _window = null;
         });
@@ -313,6 +317,30 @@ public sealed class SystemInformerView : UserControl
         && _window is not { WindowState: WindowState.Minimized }
         && this.GetVisualAncestors().All(visual => visual.Opacity > 0)
         && _tabs.SelectedIndex is ProcessTab or PerformanceTab or ServiceTab;
+
+    private void AttachVisibilityAncestors()
+    {
+        DetachVisibilityAncestors();
+        foreach (var ancestor in this.GetVisualAncestors())
+        {
+            if (ReferenceEquals(ancestor, _window)) continue;
+            ancestor.PropertyChanged += AncestorVisibilityChanged;
+            _visibilityAncestors.Add(ancestor);
+        }
+    }
+
+    private void DetachVisibilityAncestors()
+    {
+        foreach (var ancestor in _visibilityAncestors)
+            ancestor.PropertyChanged -= AncestorVisibilityChanged;
+        _visibilityAncestors.Clear();
+    }
+
+    private void AncestorVisibilityChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == IsVisibleProperty || change.Property == OpacityProperty)
+            Dispatcher.UIThread.Post(UpdateMonitoringVisibility);
+    }
 
     private void WindowVisibilityChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
