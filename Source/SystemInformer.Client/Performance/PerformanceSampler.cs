@@ -191,14 +191,19 @@ internal sealed class PerformanceSampler : IDisposable
             if (grouped.Values.Any(value => !value.Valid)) usage = null;
             var usedDedicated = AdapterMemory(dedicated, device.Luid);
             var usedShared = AdapterMemory(shared, device.Luid);
+            // Keep driver reservations in the exact limit. Round only the capacity label.
+            var dedicatedTotal = device.DedicatedLimit is >= 1073741824d
+                ? $"{device.DedicatedLimit / 1073741824d:F0} GiB"
+                : ResourceFormat.Bytes(device.DedicatedLimit);
+            var dedicatedSummary = $"{ResourceFormat.Bytes(usedDedicated)} / {dedicatedTotal}";
             var main = Series(key, device.Kind == ResourceKind.Npu ? "NPU 引擎占用" : "GPU 引擎占用", "最忙引擎", null, "%", 100, false, now, usage);
             extra.Add(Series(key + "/memory", "设备内存", "专用", "共享", "B", null, true, now, usedDedicated, usedShared));
             var index = device.Kind == ResourceKind.Npu ? npuIndex++ : gpuIndex++;
             var title = (device.Kind == ResourceKind.Npu ? "NPU " : "GPU ") + index;
-            sections.Add(new(key, device.Kind, title, device.Name, $"{ResourceFormat.Percent(usage)}\n{ResourceFormat.Bytes(usedDedicated)}",
+            sections.Add(new(key, device.Kind, title, device.Name, $"{ResourceFormat.Percent(usage)}\n{dedicatedSummary}",
                 usage.HasValue ? "按各进程在同一引擎的占用求和，设备总占用取最忙引擎。" : "设备已识别；引擎计数器尚未就绪或驱动不提供数据。",
-                main, [new("占用", ResourceFormat.Percent(usage)), new("专用内存", $"{ResourceFormat.Bytes(usedDedicated)} / {ResourceFormat.Bytes(device.DedicatedLimit)}"),
-                    new("共享内存", $"{ResourceFormat.Bytes(usedShared)} / {ResourceFormat.Bytes(device.SharedLimit)}"), new("驱动版本", device.Driver)], extra));
+                main, [new("引擎占用", ResourceFormat.Percent(usage)), new("专用显存 · 已用 / 总量", dedicatedSummary),
+                    new("共享内存已用", ResourceFormat.Bytes(usedShared)), new("共享上限", ResourceFormat.Bytes(device.SharedLimit)), new("驱动版本", device.Driver)], extra));
         }
         if (gpuIndex == 0) sections.Add(Unavailable("gpu", ResourceKind.Gpu, "GPU", _graphics.Status, now));
         if (npuIndex == 0) sections.Add(Unavailable("npu", ResourceKind.Npu, "NPU", "未发现支持的 NPU 设备", now));

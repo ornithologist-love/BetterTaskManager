@@ -3,7 +3,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>12</LangVersion>
     <Deterministic>true</Deterministic>
-    <Version>0.3.1</Version>
+    <Version>0.3.2</Version>
     <HeronFrameworkVersion>0.2.13</HeronFrameworkVersion>
     <HeronFrameworkFeed Condition="'$(HeronFrameworkFeed)' == ''">$(MSBuildThisFileDirectory)../../Binaries/Heron</HeronFrameworkFeed>
     <RestoreAdditionalProjectSources Condition="Exists('$(HeronFrameworkFeed)')">$(RestoreAdditionalProjectSources);$(HeronFrameworkFeed)</RestoreAdditionalProjectSources>
