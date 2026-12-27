@@ -128,7 +128,7 @@ def build_plugin(repo: Path, binary_root: Path, manifest: dict, cfg: str, framew
         if HOST_RUNTIME_DLL_RE.match(dll.name):
             dll.unlink()
 
-    verify_required(staging, ["plugin.json", "Heron.Plugin.BTM.dll"], "plugin")
+    verify_required(staging, ["plugin.json", "Heron.Plugin.BTM.dll", "icon.png", "navigation.png"], "plugin")
     for name in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
         shutil.copy2(repo / name, staging / name)
     finalize_output(binary_root, staging, output)

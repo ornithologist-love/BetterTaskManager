@@ -10,5 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/navigation.png" Link="navigation.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/BetterTaskManager.png" Link="icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

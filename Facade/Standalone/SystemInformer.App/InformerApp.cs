@@ -39,8 +39,10 @@ public sealed class InformerApp : Application
         {
             var view = new SystemInformerView { CpuDiagnostics = Console.WriteLine };
             var facade = new SystemInformerFacade(view);
+            using var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://BetterTaskManager/Assets/BetterTaskManager.ico"));
             var window = new Window
             {
+                Icon = new WindowIcon(icon),
                 Title = "BetterTaskManager · 任务管理器",
                 Width = 1440, Height = 900, MinWidth = 980, MinHeight = 600,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,

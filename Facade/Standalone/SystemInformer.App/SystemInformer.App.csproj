@@ -2,12 +2,14 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>BetterTaskManager</AssemblyName>
+    <ApplicationIcon>../../Assets/BetterTaskManager.ico</ApplicationIcon>
     <TargetFramework>net8.0</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <AvaloniaResource Include="$(ApplicationIcon)" Link="Assets/BetterTaskManager.ico" />
     <ProjectReference Include="..\..\SystemInformer.PluginFacade\SystemInformer.PluginFacade.csproj" />
     <PackageReference Include="Heron.ClientControls" Version="$(HeronFrameworkVersion)" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.3" />
