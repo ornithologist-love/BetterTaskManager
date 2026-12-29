@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);NU5100</NoWarn>
     <PackageId>Heron.Plugin.BTM</PackageId>
     <Authors>ornithologist-love</Authors>
-    <Description>Prebuilt Better Task Manager plugin for Heron hosts: processes, performance, services and Rust-powered disk usage. Windows x64, .NET 8, host API 4.</Description>
+    <Description>Prebuilt Better Task Manager plugin for Heron hosts: processes, performance, services and Rust-powered disk usage. Windows x64, .NET 8, host API 5.0.</Description>
     <PackageTags>heron;plugin;task-manager;windows;native</PackageTags>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
