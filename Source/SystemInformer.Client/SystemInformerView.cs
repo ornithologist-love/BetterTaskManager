@@ -281,6 +281,8 @@ public sealed class SystemInformerView : UserControl
         };
     }
 
+    public bool CanRelease => !_busy && !_stopping && _diskUsage?.HasWorkOrResults != true;
+
     public void Start()
     {
         if (_stopping) throw new InvalidOperationException("系统监控已停用，请重启客户端后启用。");

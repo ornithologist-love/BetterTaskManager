@@ -10,8 +10,8 @@ public static class SystemInformerFacadeRegistration
 {
     public static IServiceCollection AddSystemInformerFacade(this IServiceCollection services)
     {
-        services.AddSingleton<SystemInformerView>();
-        services.AddSingleton<SystemInformerFacade>();
+        services.AddTransient<SystemInformerView>();
+        services.AddTransient<SystemInformerFacade>();
         return services;
     }
 }
@@ -30,6 +30,8 @@ public sealed class SystemInformerFacade
         _view.Start();
         return _view;
     }
+
+    public bool CanRelease(Control view) => ReferenceEquals(view, _view) && _view.CanRelease;
 
     public Task StopAsync() => _view.StopAsync();
 }

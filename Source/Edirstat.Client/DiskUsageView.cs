@@ -60,6 +60,7 @@ public sealed partial class DiskUsageView : UserControl
     private readonly DispatcherTimer _hoverTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly Stopwatch _scanClock = new();
     private ScanHandle? _scan;
+    public bool HasWorkOrResults => _busy || _allocationRunning || _scan != null || _snapshot != null;
     private SnapshotHandle? _snapshot;
     private TreeRow? _root;
     private NodeInfo? _selected;
